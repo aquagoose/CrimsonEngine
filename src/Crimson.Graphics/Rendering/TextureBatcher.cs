@@ -149,7 +149,7 @@ internal sealed unsafe class TextureBatcher : IDisposable
         {
             Logger.Debug(
                 $"Draw count ({draws.Length}) is larger than the maximum draw count ({_maxDraws})! The buffers will be resized.");
-            _maxDraws = BitUtils.RoundToNextPowerOf2((uint) draws.Length);
+            _maxDraws = BitOperations.RoundUpToPowerOf2((uint) draws.Length);
             SDL.ReleaseGPUBuffer(_context.Device, _vertexBuffer);
             SDL.ReleaseGPUBuffer(_context.Device, _indexBuffer);
             _vertexBuffer = _context.CreateBuffer(SDL.GPUBufferUsageFlags.Vertex,

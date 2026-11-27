@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -226,7 +227,7 @@ internal sealed class RenderContext : IDisposable
             Logger.Debug(
                 $"Requested upload size ({size / 1024}KiB) is larger than the transfer buffer size ({_transferBufferSize / 1024}KiB). It will be resized.");
             // ensure the buffer can hold the data, then round to the next power of 2 so there's some wiggle room.
-            _transferBufferSize = BitUtils.RoundToNextPowerOf2(size);
+            _transferBufferSize = BitOperations.RoundUpToPowerOf2(size);
             _transferBufferOffset = 0;
             SDL.ReleaseGPUTransferBuffer(Device, _transferBuffer);
             _transferBuffer = CreateTransferBuffer(SDL.GPUTransferBufferUsage.Upload, _transferBufferSize);
