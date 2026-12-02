@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Crimson.Graphics.Utils;
 using piko.SDL3;
 
 namespace Crimson.Graphics;
@@ -9,6 +10,11 @@ namespace Crimson.Graphics;
 public static class Renderer
 {
     private static bool _isInitialized;
+
+    /// <summary>
+    /// The <see cref="RenderContext"/> for this renderer.
+    /// </summary>
+    internal static RenderContext Context;
 
     /// <summary>
     /// Gets if the <see cref="Renderer"/> has been initialized.
@@ -22,7 +28,8 @@ public static class Renderer
     public static void Init(SDL.Window window)
     {
         Debug.Assert(!_isInitialized, "The renderer has already been initialized!");
-
+        
+        Context = new RenderContext(window);
         _isInitialized = true;
     }
 
@@ -33,6 +40,11 @@ public static class Renderer
     {
         CheckInitialized();
 
+        SDL.WaitForGPUIdle(Context.Device).Check("Wait for device idle");
+        
+        // todo fancy dispose logic goes in here.......,,,,,
+        
+        Context.Dispose();
         _isInitialized = false;
     }
 
