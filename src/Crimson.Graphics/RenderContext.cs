@@ -37,9 +37,16 @@ internal class RenderContext : IDisposable
 
         Logger.Trace("Creating device.");
         Device = SDL.CreateGPUDeviceWithProperties(createProps).Check("Create device");
+        SDL.DestroyProperties(createProps);
         
         Logger.Trace("Associating window with device.");
         SDL.ClaimWindowForGPUDevice(Device, Window).Check("Claim window for device");
+
+        uint deviceProps = SDL.GetGPUDeviceProperties(Device);
+        Logger.Info($"Backend: {SDL.GetGPUDeviceDriver(Device)}");
+        Logger.Info($"Device: {SDL.GetStringProperty(deviceProps, SDL.Prop.GpuDeviceNameString, "unknown")}");
+        Logger.Info($"Driver: {SDL.GetStringProperty(deviceProps, SDL.Prop.GpuDeviceDriverInfoString, "unknown")}");
+        SDL.DestroyProperties(deviceProps);
     }
     
     public void Dispose()
