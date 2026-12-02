@@ -6,6 +6,12 @@ Test[] tests =
     new Test("Simple Sprite Test", typeof(SimpleSpriteTest))
 ];
 
+if (args.Length > 0 && int.TryParse(args[0], out int argTestNum) && argTestNum > 0 && argTestNum <= tests.Length)
+{
+    RunTest(--argTestNum);
+    return;
+}
+
 Console.WriteLine("Crimson Renderer Tests");
 Console.WriteLine("======================");
 Console.WriteLine();
@@ -35,16 +41,24 @@ while (true)
         continue;
     }
 
-    ref readonly Test testToLoad = ref tests[--testNum];
+    if (!RunTest(--testNum))
+        continue;
+    break;
+}
+
+bool RunTest(int num)
+{
+    ref readonly Test testToLoad = ref tests[num];
     TestBase? test = (TestBase?) Activator.CreateInstance(testToLoad.Type);
     if (test is null)
     {
         Console.WriteLine("An error occurred.");
-        continue;
+        return false;
     }
 
     test!.Run(testToLoad.Name);
-    break;
+    test!.Dispose();
+    return true;
 }
 
 readonly struct Test

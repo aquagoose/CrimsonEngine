@@ -48,6 +48,38 @@ public static class Renderer
         _isInitialized = false;
     }
 
+    /// <summary>
+    /// Render everything and draw it to the window.
+    /// </summary>
+    public static unsafe void Render()
+    {
+        CheckInitialized();
+        SDL.GPUCommandBuffer cb = SDL.AcquireGPUCommandBuffer(Context.Device).Check("Acquire command buffer");
+
+        SDL.WaitAndAcquireGPUSwapchainTexture(cb, Context.Window, out SDL.GPUTexture swapchainTexture, out _, out _)
+            .Check("Acquire swapchain texture");
+
+        // don't try to render if there is no swapchain texture
+        if (swapchainTexture.IsNull)
+        {
+            SDL.CancelGPUCommandBuffer(cb).Check("Cancel command buffer");
+            return;
+        }
+
+        SDL.GPUColorTargetInfo targetInfo = new()
+        {
+            Texture = swapchainTexture,
+            ClearColor = new SDL.FColor(1.0f, 0.5f, 0.25f, 1.0f),
+            LoadOp = SDL.GPULoadOp.Clear,
+            StoreOp = SDL.GPUStoreOp.Store
+        };
+
+        SDL.GPURenderPass pass = SDL.BeginGPURenderPass(cb, &targetInfo, 1, null).Check("Begin render pass");
+        SDL.EndGPURenderPass(pass);
+        
+        SDL.SubmitGPUCommandBuffer(cb).Check("Submit command buffer");
+    }
+
     [Conditional("DEBUG")]
     private static void CheckInitialized()
     {

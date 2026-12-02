@@ -36,6 +36,7 @@ public abstract class TestBase : IDisposable
             }
             
             Loop(1.0f / 60.0f);
+            Renderer.Render();
         }
     }
 
