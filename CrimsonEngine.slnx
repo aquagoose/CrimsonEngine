@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/tests/">
     <File Path="tests\LoggerTest.cs" />
+    <Project Path="tests/Crimson.Graphics.Tests/Crimson.Graphics.Tests.csproj" />
   </Folder>
   <Project Path="src/Crimson.Assets/Crimson.Assets.csproj" />
   <Project Path="src/Crimson.Audio/Crimson.Audio.csproj" />
