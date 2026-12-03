@@ -14,5 +14,9 @@
     <ItemGroup>
       <PackageReference Include="piko.SDL3" Version="0.0.6" />
     </ItemGroup>
+    
+    <ItemGroup>
+        <Content Include="Assets/**/*" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
 
 </Project>

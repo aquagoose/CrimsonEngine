@@ -20,4 +20,13 @@ internal static class SDLUtils
         if (!b)
             throw new Exception($"SDL operation \"{operation}\" failed: {SDL.GetError()}");
     }
+
+    public static SDL.GPUTextureFormat ToSDL(this PixelFormat format)
+    {
+        return format switch
+        {
+            PixelFormat.RGBA8 => SDL.GPUTextureFormat.R8g8b8a8Unorm,
+            _ => throw new ArgumentOutOfRangeException(nameof(format), format, null)
+        };
+    }
 }
