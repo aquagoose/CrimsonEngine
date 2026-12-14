@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Crimson.Core;
 using Crimson.Graphics.Utils;
 using piko.SDL3;
 
@@ -14,7 +15,7 @@ public static class Renderer
     /// <summary>
     /// The <see cref="RenderContext"/> for this renderer.
     /// </summary>
-    internal static RenderContext Context;
+    internal static RenderContext Context = null!;
 
     /// <summary>
     /// Gets if the <see cref="Renderer"/> has been initialized.
@@ -65,6 +66,13 @@ public static class Renderer
             SDL.CancelGPUCommandBuffer(cb).Check("Cancel command buffer");
             return;
         }
+
+        foreach (SDL.GPUTexture texture in Context.MipmapQueue)
+        {
+            Logger.Trace($"Generating mipmaps for texture {texture.Handle}.");
+            SDL.GenerateMipmapsForGPUTexture(cb, texture);
+        }
+        Context.MipmapQueue.Clear();
 
         SDL.GPUColorTargetInfo targetInfo = new()
         {

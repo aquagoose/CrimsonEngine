@@ -31,10 +31,16 @@ internal unsafe class RenderContext : IDisposable
     /// The GPU device associated with this context.
     /// </summary>
     public readonly SDL.GPUDevice Device;
+
+    /// <summary>
+    /// The mipmap generation queue. Add textures here to generate mipmaps for them.
+    /// </summary>
+    public readonly HashSet<SDL.GPUTexture> MipmapQueue;
     
     public RenderContext(SDL.Window window)
     {
         Window = window;
+        MipmapQueue = [];
 
         uint createProps = SDL.CreateProperties();
         // always enable Vulkan as all platforms should support it in some way

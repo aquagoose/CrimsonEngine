@@ -6,6 +6,11 @@ namespace Crimson.Graphics.Utils;
 
 internal static class SDLUtils
 {
+    public static uint CalculateMipLevels(uint width, uint height)
+    {
+        return (uint) (double.Floor(double.Log2(double.Max(width, height)))) + 1;
+    }
+    
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static T Check<T>(this T handle, string operation) where T : IHandle
     {

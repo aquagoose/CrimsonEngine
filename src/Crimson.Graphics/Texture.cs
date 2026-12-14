@@ -14,6 +14,7 @@ public class Texture : IDisposable
     public bool IsDisposed { get; private set; }
     
     private readonly RenderContext _context;
+    private readonly bool _generateMips;
 
     internal readonly SDL.GPUTexture Handle;
 
@@ -24,8 +25,17 @@ public class Texture : IDisposable
     public unsafe Texture(byte[]? data, Size<uint> size, PixelFormat format, bool generateMips = true)
     {
         _context = Renderer.Context;
+        _generateMips = generateMips;
         Size = size;
         Format = format;
+
+        SDL.GPUTextureUsageFlags usage = SDL.GPUTextureUsageFlags.Sampler;
+        uint mipLevels = 1;
+        if (_generateMips)
+        {
+            usage |= SDL.GPUTextureUsageFlags.ColorTarget;
+            mipLevels = SDLUtils.CalculateMipLevels(Size.Width, Size.Height);
+        }
 
         SDL.GPUTextureCreateInfo textureInfo = new()
         {
@@ -34,8 +44,8 @@ public class Texture : IDisposable
             Height = Size.Height,
             LayerCountOrDepth = 1,
             Format = format.ToSDL(),
-            NumLevels = 1,
-            Usage = SDL.GPUTextureUsageFlags.Sampler,
+            NumLevels = mipLevels,
+            Usage = usage,
             SampleCount = SDL.GPUSampleCount.Count1
         };
         
@@ -47,6 +57,9 @@ public class Texture : IDisposable
         
         fixed (byte* pData = data)
             _context.CopyDataToTexture(Handle, pData, Size, Format);
+
+        if (_generateMips)
+            _context.MipmapQueue.Add(Handle);
     }
 
     public Texture(Bitmap bitmap, bool generateMips = true) : this(bitmap.Data, bitmap.Size, bitmap.Format, generateMips) { }
