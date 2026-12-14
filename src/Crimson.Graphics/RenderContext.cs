@@ -72,6 +72,18 @@ internal unsafe class RenderContext : IDisposable
         _transferBufferOffset = 0;
     }
 
+    public SDL.GPUBuffer CreateBuffer(SDL.GPUBufferUsageFlags usage, uint size)
+    {
+        SDL.GPUBufferCreateInfo bufferInfo = new()
+        {
+            Usage = usage,
+            Size = size
+        };
+        
+        Logger.Trace($"Creating {size / 1024}KiB buffer.");
+        return SDL.CreateGPUBuffer(Device, &bufferInfo).Check("Create buffer");
+    }
+
     public SDL.GPUTransferBuffer GetUploadBuffer(uint size, out uint offset, out bool shouldCycle)
     {
         // resize the buffer if needed
