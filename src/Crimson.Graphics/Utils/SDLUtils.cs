@@ -21,6 +21,14 @@ internal static class SDLUtils
             throw new Exception($"SDL operation \"{operation}\" failed: {SDL.GetError()}");
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static nint Check(this nint p, string operation)
+    {
+        if (p == 0)
+            throw new Exception($"SDL operation \"{operation}\" failed: {SDL.GetError()}");
+        return p;
+    }
+
     public static SDL.GPUTextureFormat ToSDL(this PixelFormat format)
     {
         return format switch

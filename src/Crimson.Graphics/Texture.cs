@@ -41,6 +41,12 @@ public class Texture : IDisposable
         
         Logger.Trace($"Creating {size} texture.");
         Handle = SDL.CreateGPUTexture(_context.Device, &textureInfo).Check("Create texture");
+
+        if (data is null)
+            return;
+        
+        fixed (byte* pData = data)
+            _context.CopyDataToTexture(Handle, pData, Size, Format);
     }
 
     public Texture(Bitmap bitmap, bool generateMips = true) : this(bitmap.Data, bitmap.Size, bitmap.Format, generateMips) { }
