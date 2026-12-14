@@ -6,6 +6,17 @@ namespace Crimson.Graphics.Utils;
 
 internal static class SDLUtils
 {
+    public static SDL.GPUColorTargetBlendState NonPremultipliedBlend => new SDL.GPUColorTargetBlendState
+    {
+        EnableBlend = true,
+        SrcColorBlendfactor = SDL.GPUBlendFactor.SrcAlpha,
+        DstColorBlendfactor = SDL.GPUBlendFactor.OneMinusDstAlpha,
+        ColorBlendOp = SDL.GPUBlendOp.Add,
+        SrcAlphaBlendfactor = SDL.GPUBlendFactor.SrcAlpha,
+        DstAlphaBlendfactor = SDL.GPUBlendFactor.OneMinusDstAlpha,
+        AlphaBlendOp = SDL.GPUBlendOp.Add
+    };
+    
     public static uint CalculateMipLevels(uint width, uint height)
     {
         return (uint) (double.Floor(double.Log2(double.Max(width, height)))) + 1;

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Crimson.Core;
+using Crimson.Graphics.Rendering;
 using Crimson.Graphics.Utils;
 using piko.SDL3;
 
@@ -11,6 +12,8 @@ namespace Crimson.Graphics;
 public static class Renderer
 {
     private static bool _isInitialized;
+
+    private static TextureBatcher _uiBatcher = null;
 
     /// <summary>
     /// The <see cref="RenderContext"/> for this renderer.
@@ -31,6 +34,10 @@ public static class Renderer
         Debug.Assert(!_isInitialized, "The renderer has already been initialized!");
         
         Context = new RenderContext(window);
+
+        Logger.Debug("Creating UI batcher.");
+        _uiBatcher = new TextureBatcher(Context, SDL.GetGPUSwapchainTextureFormat(Context.Device, Context.Window));
+        
         _isInitialized = true;
     }
 
@@ -43,9 +50,9 @@ public static class Renderer
 
         SDL.WaitForGPUIdle(Context.Device).Check("Wait for device idle");
         
-        // todo fancy dispose logic goes in here.......,,,,,
-        
+        _uiBatcher.Dispose();
         Context.Dispose();
+        
         _isInitialized = false;
     }
 
