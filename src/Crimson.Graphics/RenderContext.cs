@@ -1,10 +1,12 @@
 using System.Drawing;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using Crimson.Core;
 using Crimson.Graphics.Utils;
 using Crimson.Math;
 using piko.SDL3;
+using piko.SDL3.ShaderCross;
 
 namespace Crimson.Graphics;
 
@@ -82,6 +84,73 @@ internal unsafe class RenderContext : IDisposable
         
         Logger.Trace($"Creating {size / 1024}KiB buffer.");
         return SDL.CreateGPUBuffer(Device, &bufferInfo).Check("Create buffer");
+    }
+
+    public SDL.GPUShader CreateShader(SDLShaderCross.ShaderStage stage, string name, string entryPoint)
+    {
+        Logger.Trace($"Creating shader \"{name}\"...");
+        
+        string basePath = Path.Combine(AppContext.BaseDirectory, "Shaders");
+        string path = Path.Combine(basePath, $"{name}.hlsl");
+        
+        nint pEntryPoint = Marshal.StringToHGlobalAnsi(entryPoint);
+
+        try
+        {
+            string hlsl = File.ReadAllText(path);
+            nint pHlsl = Marshal.StringToHGlobalAnsi(hlsl);
+            nint pIncludeDir = Marshal.StringToHGlobalAnsi(basePath);
+
+            nuint spirvSize;
+            nint spirv;
+
+            try
+            {
+                SDLShaderCross.HLSLInfo hlslInfo = new()
+                {
+                    ShaderStage = stage,
+                    Source = (sbyte*) pHlsl,
+                    Entrypoint = (sbyte*) pEntryPoint,
+                    IncludeDir = (sbyte*) pIncludeDir
+                };
+
+                Logger.Trace("  ... HLSL -> SPV");
+                spirv = SDLShaderCross.CompileSPIRVFromHLSL(&hlslInfo, &spirvSize).Check("Compile HLSL");
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(pIncludeDir);
+                Marshal.FreeHGlobal(pHlsl);
+            }
+
+            SDLShaderCross.GraphicsShaderMetadata* metadata = null;
+            
+            try
+            {
+                metadata = SDLShaderCross.ReflectGraphicsSPIRV((byte*) spirv, spirvSize, 0);
+
+                SDLShaderCross.SPIRVInfo spirvInfo = new()
+                {
+                    ShaderStage = stage,
+                    Bytecode = (byte*) spirv,
+                    BytecodeSize = spirvSize,
+                    Entrypoint = (sbyte*) pEntryPoint
+                };
+
+                Logger.Trace("  ... SPV -> Shader");
+                return SDLShaderCross.CompileGraphicsShaderFromSPIRV(Device, &spirvInfo, &metadata->ResourceInfo, 0)
+                    .Check("Compile shader");
+            }
+            finally
+            {
+                NativeMemory.Free(metadata);
+                NativeMemory.Free((void*) spirv);
+            }
+        }
+        finally
+        {
+            Marshal.FreeHGlobal(pEntryPoint);
+        }
     }
 
     public SDL.GPUTransferBuffer GetUploadBuffer(uint size, out uint offset, out bool shouldCycle)
