@@ -7,7 +7,7 @@ namespace cge
 {
     void Logger::Log(LogSeverity severity, const std::string& message, const std::source_location& location)
     {
-        auto now = std::chrono::system_clock::now();
+        auto now = std::chrono::time_point_cast<std::chrono::milliseconds>(std::chrono::system_clock::now());
         auto filePath = location.file_name();
         auto line = location.line();
 
