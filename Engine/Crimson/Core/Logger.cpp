@@ -12,29 +12,37 @@ namespace cge
         auto line = location.line();
 
         std::string severityStr;
+        std::string ansiCode;
         switch (severity)
         {
             case LogSeverity::Trace:
                 severityStr = "[Trace] ";
+                ansiCode = "\033[90m"; // gray
                 break;
             case LogSeverity::Debug:
                 severityStr = "[Debug] ";
+                ansiCode = "\033[0m"; // default terminal color
                 break;
             case LogSeverity::Info:
                 severityStr = "[Info]  ";
+                ansiCode = "\033[96m"; // cyan
                 break;
             case LogSeverity::Warning:
                 severityStr = "[Warn]  ";
+                ansiCode = "\033[93m"; // yellow
                 break;
             case LogSeverity::Error:
                 severityStr = "[Error] ";
+                ansiCode = "\033[91m"; // red
                 break;
             case LogSeverity::Fatal:
                 severityStr = "[FATAL] ";
+                ansiCode = "\033[31m"; // dark red
                 break;
         }
 
         std::string logMessage = std::format("{:%F %T} {} ({}:{}) {}", now, severityStr, filePath, line, message);
-        std::cout << logMessage << std::endl;
+
+        std::cout << ansiCode << logMessage << "\033[0m" << std::endl;
     }
 }
