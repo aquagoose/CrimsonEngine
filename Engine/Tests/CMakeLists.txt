@@ -13,3 +13,4 @@ function(crimson_add_test_dir dirname)
 endfunction()
 
 crimson_add_test_dir(Core)
+crimson_add_test_dir(Graphics)
