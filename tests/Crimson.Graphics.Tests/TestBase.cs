@@ -1,3 +1,4 @@
+using Crimson.Math;
 using piko.SDL3;
 
 namespace Crimson.Graphics.Tests;
@@ -14,7 +15,7 @@ public abstract class TestBase : IDisposable
         if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Events))
             throw new Exception($"Failed to initialize SDL: {SDL.GetError()}");
 
-        _window = SDL.CreateWindow(name, 1280, 720, 0);
+        _window = SDL.CreateWindow(name, 1280, 720, SDL.WindowFlags.Resizable);
         if (_window.IsNull)
             throw new Exception($"Failed to create window: {SDL.GetError()}");
         
@@ -32,6 +33,14 @@ public abstract class TestBase : IDisposable
                     case SDL.EventType.Quit:
                         running = false;
                         break;
+
+                    case SDL.EventType.WindowResized:
+                    {
+                        SDL.GetWindowSizeInPixels(_window, out int w, out int h);
+                        Renderer.Resize(new Size<uint>((uint) w, (uint) h));
+                        
+                        break;
+                    }
                 }
             }
             

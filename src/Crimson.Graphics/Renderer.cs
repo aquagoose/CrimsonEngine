@@ -2,7 +2,9 @@ using System.Diagnostics;
 using System.Numerics;
 using Crimson.Core;
 using Crimson.Graphics.Rendering;
+using Crimson.Graphics.Rendering.Structs;
 using Crimson.Graphics.Utils;
+using Crimson.Math;
 using piko.SDL3;
 
 namespace Crimson.Graphics;
@@ -14,6 +16,7 @@ public static class Renderer
 {
     private static bool _isInitialized;
 
+    private static Size<uint> _size;
     private static TextureBatcher _uiBatcher = null;
 
     /// <summary>
@@ -27,12 +30,20 @@ public static class Renderer
     public static bool IsInitialized => _isInitialized;
 
     /// <summary>
+    /// Gets the renderer's output size in pixels.
+    /// </summary>
+    public static Size<uint> Size => _size;
+
+    /// <summary>
     /// Initializes the <see cref="Renderer"/>.
     /// <param name="window">The SDL3 window to associate with this renderer.</param>
     /// </summary>
     public static void Init(SDL.Window window)
     {
         Debug.Assert(!_isInitialized, "The renderer has already been initialized!");
+
+        SDL.GetWindowSizeInPixels(window, out int w, out int h);
+        _size = new Size<uint>((uint) w, (uint) h);
         
         Context = new RenderContext(window);
 
@@ -106,10 +117,23 @@ public static class Renderer
             LoadOp = SDL.GPULoadOp.Clear,
             StoreOp = SDL.GPUStoreOp.Store
         };
-        
-        _uiBatcher.Render(cb, swapchainTexture);
+
+        Matrix4x4 projection = Matrix4x4.CreateOrthographicOffCenter(0, _size.Width, _size.Height, 0, -1, 1);
+        Matrix4x4 transform = Matrix4x4.Identity;
+        ShaderCamera batcherCamera = new ShaderCamera(projection, transform);
+        _uiBatcher.Render(cb, swapchainTexture, in batcherCamera);
         
         SDL.SubmitGPUCommandBuffer(cb).Check("Submit command buffer");
+    }
+
+    /// <summary>
+    /// Resize the renderer's output.
+    /// </summary>
+    /// <param name="newSize">The size to resize to.</param>
+    public static void Resize(in Size<uint> newSize)
+    {
+        Logger.Debug($"Resizing renderer to {newSize}");
+        _size = newSize;
     }
 
     [Conditional("DEBUG")]

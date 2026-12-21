@@ -25,7 +25,7 @@ public class SimpleSpriteTest : TestBase
             Renderer.DrawImage(_texture1, new Vector2(80 * float.Sin(_value + i) + i * 20, i * 50));
         
         for (int i = 0; i < 10; i++)
-            Renderer.DrawImage(_texture2, new Vector2(700 + 80 * float.Cos(_value + i) - i * 20, i * 50), new Color(Color.Orange, 0.5f));
+            Renderer.DrawImage(_texture2, new Vector2((int)700 + 80 * float.Cos(_value + i) - i * 20, i * 50), new Color(Color.Orange, 0.5f));
     }
 
     public override void Dispose()

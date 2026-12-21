@@ -1,7 +1,9 @@
 using System.Diagnostics;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Crimson.Core;
+using Crimson.Graphics.Rendering.Structs;
 using Crimson.Graphics.Utils;
 using piko.SDL3;
 using piko.SDL3.ShaderCross;
@@ -149,7 +151,7 @@ internal sealed unsafe class TextureBatcher : IDisposable
         _drawQueue.Add(draw);
     }
 
-    public void Render(SDL.GPUCommandBuffer cb, SDL.GPUTexture colorTexture)
+    public void Render(SDL.GPUCommandBuffer cb, SDL.GPUTexture colorTexture, ref readonly ShaderCamera camera)
     {
         uint numTotalDraws = (uint) _drawQueue.Count;
         // don't even bother
@@ -258,11 +260,9 @@ internal sealed unsafe class TextureBatcher : IDisposable
             
             SDL.EndGPUCopyPass(pass);
         }
-
-        Matrix4x4 projection = Matrix4x4.CreateOrthographicOffCenter(0, 1280, 720, 0, -1, 1);
-        Matrix4x4 transform = Matrix4x4.Identity;
-        SpriteCamera camera = new SpriteCamera(projection, transform);
-        SDL.PushGPUVertexUniformData(cb, 0, (nint) (&camera), 128);
+        
+        fixed (ShaderCamera* pCamera = &camera)
+            SDL.PushGPUVertexUniformData(cb, 0, (nint) pCamera, (uint) sizeof(ShaderCamera));
         
         // draw pass
         {
@@ -351,18 +351,6 @@ internal sealed unsafe class TextureBatcher : IDisposable
             Texture = texture;
             Offset = offset;
             NumDraws = numDraws;
-        }
-    }
-
-    private readonly struct SpriteCamera
-    {
-        public readonly Matrix4x4 Projection;
-        public readonly Matrix4x4 Transform;
-
-        public SpriteCamera(Matrix4x4 projection, Matrix4x4 transform)
-        {
-            Projection = projection;
-            Transform = transform;
         }
     }
 }
