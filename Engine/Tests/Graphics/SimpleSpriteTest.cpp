@@ -27,6 +27,8 @@ int main(int argc, char* argv[])
                     running = false;
             }
         }
+        
+        renderer->Render();
     }
     
     delete renderer;
