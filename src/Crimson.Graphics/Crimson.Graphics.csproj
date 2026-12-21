@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   
     <ItemGroup>
-      <PackageReference Include="piko.SDL3" Version="0.0.6" />
+      <PackageReference Include="piko.SDL3" Version="0.0.6.1" />
       <PackageReference Include="piko.SDL3.ShaderCross" Version="0.0.6" />
       <PackageReference Include="StbImageSharp" Version="2.30.16" />
     </ItemGroup>

@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Numerics;
 using Crimson.Core;
 using Crimson.Graphics.Rendering;
 using Crimson.Graphics.Utils;
@@ -56,6 +57,23 @@ public static class Renderer
         _isInitialized = false;
     }
 
+    public static void NewFrame()
+    {
+        _uiBatcher.ClearDrawQueue();
+    }
+
+    public static void DrawImage(Texture texture, Vector2 position)
+    {
+        Vector2 topLeft = position;
+        Vector2 topRight = position + new Vector2(texture.Size.Width, 0);
+        Vector2 bottomLeft = position + new Vector2(0, texture.Size.Height);
+        Vector2 bottomRight = position + new Vector2(texture.Size.Width, texture.Size.Height);
+
+        TextureBatcher.Draw draw =
+            new TextureBatcher.Draw(texture, topLeft, topRight, bottomLeft, bottomRight, Vector4.One);
+        _uiBatcher.AddDrawToQueue(in draw);
+    }
+
     /// <summary>
     /// Render everything and draw it to the window.
     /// </summary>
@@ -88,9 +106,8 @@ public static class Renderer
             LoadOp = SDL.GPULoadOp.Clear,
             StoreOp = SDL.GPUStoreOp.Store
         };
-
-        SDL.GPURenderPass pass = SDL.BeginGPURenderPass(cb, &targetInfo, 1, null).Check("Begin render pass");
-        SDL.EndGPURenderPass(pass);
+        
+        _uiBatcher.Render(cb, swapchainTexture);
         
         SDL.SubmitGPUCommandBuffer(cb).Check("Submit command buffer");
     }

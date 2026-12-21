@@ -53,4 +53,31 @@ internal static class SDLUtils
             _ => throw new ArgumentOutOfRangeException(nameof(format), format, null)
         };
     }
+
+    extension(SDL)
+    {
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static unsafe void BindGPUVertexBuffer(SDL.GPURenderPass pass, uint slot, SDL.GPUBuffer buffer, uint offset = 0)
+        {
+            SDL.GPUBufferBinding binding = new()
+            {
+                Buffer = buffer,
+                Offset = offset
+            };
+            
+            SDL.BindGPUVertexBuffers(pass, slot, &binding, 1);
+        }
+
+        [MethodImpl(MethodImplOptions.AggressiveInlining)]
+        public static unsafe void BindGPUIndexBuffer(SDL.GPURenderPass pass, SDL.GPUBuffer buffer, SDL.GPUIndexElementSize size, uint offset = 0)
+        {
+            SDL.GPUBufferBinding binding = new()
+            {
+                Buffer = buffer,
+                Offset = offset
+            };
+            
+            SDL.BindGPUIndexBuffer(pass, &binding, size);
+        }
+    }
 }
