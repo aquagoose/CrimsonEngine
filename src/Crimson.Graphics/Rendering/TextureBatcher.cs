@@ -192,6 +192,7 @@ internal sealed unsafe class TextureBatcher : IDisposable
                     Debug.Assert(numDraws > 0);
                     _batches.Add(new Batch(currentTexture, drawOffset, numDraws));
                     drawOffset = numDraws;
+                    numDraws = 0;
                 }
 
                 currentTexture = draw.Texture;
