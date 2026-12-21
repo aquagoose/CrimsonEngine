@@ -22,10 +22,10 @@ public class SimpleSpriteTest : TestBase
             _value -= float.Pi * 2;
         
         for (int i = 0; i < 10; i++)
-            Renderer.DrawImage(_texture1, new Vector2(50 * float.Sin(_value + i) + i * 20, i * 50));
+            Renderer.DrawImage(_texture1, new Vector2(80 * float.Sin(_value + i) + i * 20, i * 50));
         
         for (int i = 0; i < 10; i++)
-            Renderer.DrawImage(_texture2, new Vector2(500 + 50 * float.Cos(_value + i) - i * 20, i * 50));
+            Renderer.DrawImage(_texture2, new Vector2(700 + 80 * float.Cos(_value + i) - i * 20, i * 50), new Color(Color.Orange, 0.5f));
     }
 
     public override void Dispose()

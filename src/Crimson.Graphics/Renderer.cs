@@ -62,7 +62,7 @@ public static class Renderer
         _uiBatcher.ClearDrawQueue();
     }
 
-    public static void DrawImage(Texture texture, Vector2 position)
+    public static void DrawImage(Texture texture, Vector2 position, Color? tint = null)
     {
         Vector2 topLeft = position;
         Vector2 topRight = position + new Vector2(texture.Size.Width, 0);
@@ -70,7 +70,7 @@ public static class Renderer
         Vector2 bottomRight = position + new Vector2(texture.Size.Width, texture.Size.Height);
 
         TextureBatcher.Draw draw =
-            new TextureBatcher.Draw(texture, topLeft, topRight, bottomLeft, bottomRight, Vector4.One);
+            new TextureBatcher.Draw(texture, topLeft, topRight, bottomLeft, bottomRight, tint ?? Color.White);
         _uiBatcher.AddDrawToQueue(in draw);
     }
 
