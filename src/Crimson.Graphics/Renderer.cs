@@ -68,11 +68,20 @@ public static class Renderer
         _isInitialized = false;
     }
 
+    /// <summary>
+    /// Clears state and begins a new frame.
+    /// </summary>
     public static void NewFrame()
     {
         _uiBatcher.ClearDrawQueue();
     }
 
+    /// <summary>
+    /// Draw an image to the screen.
+    /// </summary>
+    /// <param name="texture">The image to draw.</param>
+    /// <param name="position">The position on the screen to draw at, where the top-left is the origin point.</param>
+    /// <param name="tint">The <see cref="Color"/> to tint the image with, if any.</param>
     public static void DrawImage(Texture texture, Vector2 position, Color? tint = null)
     {
         Vector2 topLeft = position;
