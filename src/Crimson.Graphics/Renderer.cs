@@ -73,6 +73,7 @@ public static class Renderer
     /// </summary>
     public static void NewFrame()
     {
+        CheckInitialized();
         _uiBatcher.ClearDrawQueue();
     }
 
@@ -84,6 +85,8 @@ public static class Renderer
     /// <param name="tint">The <see cref="Color"/> to tint the image with, if any.</param>
     public static void DrawImage(Texture texture, Vector2 position, Color? tint = null)
     {
+        CheckInitialized();
+        
         Vector2 topLeft = position;
         Vector2 topRight = position + new Vector2(texture.Size.Width, 0);
         Vector2 bottomLeft = position + new Vector2(0, texture.Size.Height);
@@ -100,6 +103,7 @@ public static class Renderer
     public static unsafe void Render()
     {
         CheckInitialized();
+        
         SDL.GPUCommandBuffer cb = SDL.AcquireGPUCommandBuffer(Context.Device).Check("Acquire command buffer");
 
         SDL.WaitAndAcquireGPUSwapchainTexture(cb, Context.Window, out SDL.GPUTexture swapchainTexture, out _, out _)
@@ -141,6 +145,8 @@ public static class Renderer
     /// <param name="newSize">The size to resize to.</param>
     public static void Resize(in Size<uint> newSize)
     {
+        CheckInitialized();
+        
         Logger.Debug($"Resizing renderer to {newSize}");
         _size = newSize;
     }
